@@ -1,0 +1,77 @@
+openapi: 3.0.3
+info:
+  title: On-Demand Trash Removal API (TypeScript)
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: ok
+  /auth/register:
+    post:
+      summary: Register user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+                role: { type: string, enum: [user, contractor, admin] }
+                name: { type: string }
+      responses:
+        '201': {{ description: created }}
+  /auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: {{ type: string, format: email }}
+                password: {{ type: string, minLength: 6 }}
+      responses:
+        '200': {{ description: token }}
+  /properties:
+    get:
+      summary: List properties (auth)
+      responses: {{ '200': {{ description: ok }} }}
+    post:
+      summary: Create property (auth)
+      responses: {{ '201': {{ description: created }} }}
+  /quotes/estimate:
+    post:
+      summary: Get quote estimate
+      responses: {{ '200': {{ description: ok }} }}
+  /jobs:
+    get: {{ summary: List jobs, responses: {{ '200': {{ description: ok }} }} }}
+    post: {{ summary: Create job, responses: {{ '201': {{ description: created }} }} }}
+  /jobs/{{id}}:
+    get: {{ summary: Get job, responses: {{ '200': {{ description: ok }} }} }}
+  /jobs/{{id}}/assign:
+    post: {{ summary: Admin assign contractor, responses: {{ '200': {{ description: updated }} }} }}
+  /jobs/{{id}}/accept:
+    post: {{ summary: Contractor accept, responses: {{ '200': {{ description: updated }} }} }}
+  /jobs/{{id}}/status:
+    post: {{ summary: Update status, responses: {{ '200': {{ description: updated }} }} }}
+  /messages/{{jobId}}:
+    get: {{ summary: List messages, responses: {{ '200': {{ description: ok }} }} }}
+    post: {{ summary: Post message, responses: {{ '201': {{ description: created }} }} }}
+  /tracking/{{jobId}}:
+    get: {{ summary: List tracking points, responses: {{ '200': {{ description: ok }} }} }}
+  /tracking:
+    post: {{ summary: Send tracking point, responses: {{ '201': {{ description: created }} }} }}
+  /payments/checkout:
+    post: {{ summary: Create demo checkout session, responses: {{ '201': {{ description: created }} }} }}
+  /admin/users:
+    get: {{ summary: List users (admin), responses: {{ '200': {{ description: ok }} }} }}
+components: {{}}
