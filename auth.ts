@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { z } from "zod";
+import { validate } from "../middlewares/validate.js";
+import { loginController, registerController } from "../controllers/authController.js";
+const router = Router();
+const registerSchema = z.object({ body: z.object({ email: z.string().email(), password: z.string().min(6), role: z.enum(["user","contractor","admin"]).optional(), name: z.string().optional() }) });
+const loginSchema = z.object({ body: z.object({ email: z.string().email(), password: z.string().min(6) }) });
+router.post("/register", validate(registerSchema), registerController);
+router.post("/login", validate(loginSchema), loginController);
+export default router;

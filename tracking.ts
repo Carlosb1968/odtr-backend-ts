@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { z } from "zod";
+import { validate } from "../middlewares/validate.js";
+import { authRequired } from "../middlewares/auth.js";
+import { listTrackingController, sendTrackingController } from "../controllers/trackingController.js";
+const router = Router();
+router.use(authRequired);
+router.get("/:jobId", listTrackingController);
+router.post("/", validate(z.object({ body: z.object({ jobId: z.string().length(24), lat: z.number(), lng: z.number() }) })), sendTrackingController);
+export default router;

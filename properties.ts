@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { z } from "zod";
+import { validate } from "../middlewares/validate.js";
+import { authRequired } from "../middlewares/auth.js";
+import { createProperty, listProperties } from "../controllers/propertiesController.js";
+const router = Router();
+const createSchema = z.object({ body: z.object({ name: z.string().min(1), address: z.string().min(1), city: z.string().optional(), state: z.string().optional(), zip: z.string().optional(), notes: z.string().optional() }) });
+router.use(authRequired);
+router.post("/", validate(createSchema), createProperty);
+router.get("/", listProperties);
+export default router;

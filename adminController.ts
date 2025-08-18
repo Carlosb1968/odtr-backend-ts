@@ -1,0 +1,1 @@
+import { Request, Response, NextFunction } from "express"; import { User } from "../models/User.js"; export async function listUsersController(_req:Request,res:Response,next:NextFunction){ try{ const users=await User.find().select({ passwordHash:0 }).limit(200); res.json({ success:true, data:users }); } catch(err){ next(err as Error); } }

@@ -1,0 +1,16 @@
+import { Router } from "express";
+import { z } from "zod";
+import { validate } from "../middlewares/validate.js";
+import { adminRequired, authRequired } from "../middlewares/auth.js";
+import { createJobController, listJobsController, getJobController, adminAssignController, contractorAcceptController, updateStatusController } from "../controllers/jobsController.js";
+const router = Router();
+router.use(authRequired);
+const createSchema = z.object({ body: z.object({ propertyId: z.string().length(24), customerId: z.string().length(24), priceCents: z.number().int().positive(), scheduledAt: z.string().datetime().optional(), notes: z.string().optional() }) });
+const listSchema = z.object({ query: z.object({ customerId: z.string().length(24).optional(), contractorId: z.string().length(24).optional(), status: z.enum(["pending","assigned","accepted","in_progress","completed","cancelled"]).optional() }) });
+router.post("/", validate(createSchema), createJobController);
+router.get("/", validate(listSchema), listJobsController);
+router.get("/:id", getJobController);
+router.post("/:id/assign", adminRequired, validate(z.object({ body: z.object({ contractorId: z.string().length(24) }) })), adminAssignController);
+router.post("/:id/accept", validate(z.object({ body: z.object({ contractorId: z.string().length(24) }) })), contractorAcceptController);
+router.post("/:id/status", validate(z.object({ body: z.object({ status: z.enum(["pending","assigned","accepted","in_progress","completed","cancelled"]) }) })), updateStatusController);
+export default router;

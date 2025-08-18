@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { z } from "zod";
+import { validate } from "../middlewares/validate.js";
+import { authRequired } from "../middlewares/auth.js";
+import { listMessagesController, postMessageController } from "../controllers/messagesController.js";
+const router = Router({ mergeParams: true });
+router.use(authRequired);
+router.get("/:jobId", listMessagesController);
+router.post("/:jobId", validate(z.object({ body: z.object({ text: z.string().min(1) }) })), postMessageController);
+export default router;

@@ -1,0 +1,1 @@
+export function estimateQuote({volumeYards,distanceMiles,rush}:{volumeYards:number;distanceMiles:number;rush?:boolean}){ const base=5000, perYard=1500, perMile=200, rushFee=rush?1500:0; const total=base+perYard*volumeYards+perMile*distanceMiles+rushFee; return { priceCents: Math.round(total), currency: "USD" as const }; }

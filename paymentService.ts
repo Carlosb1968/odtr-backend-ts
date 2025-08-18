@@ -1,0 +1,1 @@
+export async function createCheckoutSession(amountCents:number,currency:string="USD"){ const id="sess_"+Math.random().toString(36).slice(2); return { id, amountCents, currency }; }
