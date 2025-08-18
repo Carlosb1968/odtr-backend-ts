@@ -1,12 +1,10 @@
-import { Server } from "socket.io";
-import { ServerToClientEvents, ClientToServerEvents } from "./types/socket.js";
-export let io: Server<ClientToServerEvents, ServerToClientEvents>;
-export function initSocket(httpServer:any){
-  io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, { cors: { origin: "*" } });
-  io.on("connection",(socket)=>{
-    socket.on("subscribe:job",(jobId)=> socket.join(jobId));
-    socket.on("message:send",(d)=> io.to(d.jobId).emit("message:new",{ jobId:d.jobId, messageId:"temp", text:d.text, senderId:"temp" }));
-    socket.on("tracking:send",(d)=> io.to(d.jobId).emit("tracking:update",{ jobId:d.jobId, lat:d.lat, lng:d.lng, ts: Date.now() }));
-  });
-  return io;
-}
+export type ServerToClientEvents = {
+  "job:update": (data: { jobId: string; status: string }) => void;
+  "message:new": (data: { jobId: string; messageId: string; text: string; senderId: string }) => void;
+  "tracking:update": (data: { jobId: string; lat: number; lng: number; ts: number }) => void;
+};
+export type ClientToServerEvents = {
+  "subscribe:job": (jobId: string) => void;
+  "message:send": (data: { jobId: string; text: string }) => void;
+  "tracking:send": (data: { jobId: string; lat: number; lng: number }) => void;
+};
